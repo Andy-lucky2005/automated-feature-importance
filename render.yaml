@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: feature-insight
+    runtime: docker
+    plan: starter
+    numInstances: 1
+    healthCheckPath: /api/health
+    envVars:
+      - key: FI_JOB_TTL_SECONDS
+        value: "3600"
+      - key: FI_MAX_CONCURRENT_JOBS
+        value: "1"
+      - key: FI_MAX_UPLOAD_MB
+        value: "100"
+      - key: FI_TEMP_ROOT
+        value: /tmp

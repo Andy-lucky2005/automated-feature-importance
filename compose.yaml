@@ -1,0 +1,13 @@
+services:
+  feature-insight:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      FI_JOB_TTL_SECONDS: "3600"
+      FI_MAX_CONCURRENT_JOBS: "1"
+      FI_MAX_UPLOAD_MB: "100"
+      FI_TEMP_ROOT: /tmp
+    tmpfs:
+      - /tmp:size=8g,mode=1777
+    restart: unless-stopped

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
+  <title>Feature Insight · 特征重要性分析</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark">FI</span><div><strong>Feature Insight</strong><small>自动化特征分析</small></div></div>
+      <nav id="nav">
+        <button class="nav-item active" data-section="workspace">分析工作台</button>
+        <button class="nav-item" data-section="dataset">数据集概览</button>
+        <button class="nav-item" data-section="models">模型与性能</button>
+        <button class="nav-item" data-section="methods">22 种方法</button>
+        <button class="nav-item" data-section="summary">汇总热图</button>
+        <button class="nav-item" data-section="ga">GA 与方法簇</button>
+        <button class="nav-item" data-section="bootstrap">Bootstrap</button>
+        <button class="nav-item" data-section="downloads">结果下载</button>
+      </nav>
+      <div class="privacy-mini"><strong>临时会话</strong><span>上传与结果不会持久保存</span></div>
+      <div class="sidebar-footer"><span class="status-dot"></span><span id="healthText">正在连接后端…</span></div>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <div><p class="eyebrow">GENERAL FEATURE ANALYSIS</p><h1>通用自动化特征重要性分析</h1></div>
+        <div class="top-actions"><button class="ghost help-trigger" data-help="manual">系统说明书</button><button id="disposeBtn" class="ghost danger" hidden>结束会话并清除数据</button><div class="job-pill" id="jobPill">尚未启动任务</div></div>
+      </header>
+
+      <section id="workspace" class="page-section active">
+        <div class="intro-banner">
+          <div><span class="kicker">从数据到可信解释</span><h2>一次运行，比较 22 种特征重要性方法</h2><p>自动完成数据校验、模型寻优、交叉验证、特征解释、GA 方法排序与 Bootstrap 置信区间。</p></div>
+          <button class="text-button help-trigger" data-help="manual">查看完整使用说明 →</button>
+        </div>
+        <div class="privacy-banner"><span class="privacy-icon">◌</span><div><strong>隐私优先的临时分析</strong><p>数据仅在当前临时会话中处理；原始上传解析后立即删除，结果会在会话结束、服务关闭或最长保留期到达时清除。请在离开前下载所需结果。</p></div></div>
+        <div class="hero-grid">
+          <div class="panel upload-panel">
+            <div class="panel-heading"><div><p class="step">01 · DATASET</p><h2>上传数据集</h2></div><button class="help-icon help-trigger" data-help="upload" aria-label="数据上传说明">?</button></div>
+            <label id="dropzone" class="dropzone">
+              <input id="fileInput" type="file" accept=".xlsx,.xls,.csv,.tsv">
+              <span class="upload-icon">↑</span><strong>拖入数据集，或点击选择文件</strong>
+              <span>支持 XLSX / XLS / CSV / TSV，默认最大 100 MB</span><em id="fileName">尚未选择文件</em>
+            </label>
+            <details class="inline-help"><summary>数据格式与字段要求</summary><p>推荐每行一个样本：第 1 列为样本标识，第 2 列为数值目标，第 3 列起为数值特征。也支持每行一个变量的转置格式，此时目标行需命名为 target、y、label、response 或 bandgap。至少需要 8 个有效样本和 2 个有效特征。</p></details>
+            <div class="action-row"><div class="mode-picker" role="radiogroup" aria-label="分析模式">
+              <label class="mode-card selected"><input type="radio" name="mode" value="fast" checked><span><strong>快速模型</strong><small>体验、初探、小规模测试</small></span><em>推荐在线</em></label>
+              <label class="mode-card"><input type="radio" name="mode" value="full"><span><strong>完整版模型</strong><small>正式分析、更可靠的完整输出</small></span><em>计算密集</em></label>
+            </div><button id="startBtn" class="primary" disabled>开始快速分析 <span>→</span></button></div>
+            <div id="modeDetails" class="mode-details"></div>
+          </div>
+          <div class="panel progress-panel">
+            <div class="panel-heading"><div><p class="step">02 · PIPELINE</p><h2>运行状态</h2></div><button class="help-icon help-trigger" data-help="training" aria-label="训练流程说明">?</button></div>
+            <span id="statusBadge" class="badge muted">等待数据</span>
+            <div class="progress-ring" id="progressRing"><div><strong id="progressValue">0%</strong><span>总体进度</span></div></div>
+            <div id="stages" class="stage-list"></div>
+          </div>
+        </div>
+        <div class="panel log-panel"><div class="panel-heading"><div><p class="step">LIVE TRACE</p><h2>分析日志</h2></div><button class="ghost" id="clearLogs">清空视图</button></div><div id="logs" class="logs"><div class="log-empty">任务启动后，关键阶段、最优参数、性能指标、GA loss 与统计摘要会显示在这里。</div></div></div>
+      </section>
+
+      <section id="dataset" class="page-section"><div class="section-title"><div><p class="step">DATASET</p><h2>数据集概览</h2></div><button class="help-icon help-trigger" data-help="dataset">?</button></div><div id="datasetContent" class="empty-state">完成数据解析后显示样本量、特征数、目标变量、缺失值与清洗记录。</div></section>
+      <section id="models" class="page-section"><div class="section-title"><div><p class="step">MODELS</p><h2>最优参数与模型性能</h2></div><button class="help-icon help-trigger" data-help="metrics">?</button></div><div id="modelsContent" class="empty-state">等待模型寻优结果。</div></section>
+      <section id="methods" class="page-section"><div class="section-title"><div><p class="step">22 METHODS</p><h2>单方法特征重要性</h2></div><button class="help-icon help-trigger" data-help="importance">?</button></div><div id="methodTabs" class="method-tabs"></div><div id="methodContent" class="empty-state">等待 22 种方法运行。</div></section>
+      <section id="summary" class="page-section"><div class="section-title"><div><p class="step">RANKING SUMMARY</p><h2>排序汇总热图</h2></div><button class="help-icon help-trigger" data-help="summary">?</button></div><div id="summaryContent" class="empty-state">等待汇总热图。</div></section>
+      <section id="ga" class="page-section"><div class="section-title"><div><p class="step">GENETIC ALGORITHM</p><h2>GA 排序与方法簇</h2></div><button class="help-icon help-trigger" data-help="ga">?</button></div><div id="gaContent" class="empty-state">等待 GA 结果。</div></section>
+      <section id="bootstrap" class="page-section"><div class="section-title"><div><p class="step">STATISTICS</p><h2>Bootstrap 置信区间</h2></div><button class="help-icon help-trigger" data-help="bootstrap">?</button></div><div id="bootstrapContent" class="empty-state">等待统计结果。</div></section>
+      <section id="downloads" class="page-section"><div class="section-title"><div><p class="step">ARTIFACTS</p><h2>结果文件下载</h2></div><button class="help-icon help-trigger" data-help="downloads">?</button></div><div class="download-warning">结果仅临时保留，请在结束会话或关闭页面前下载。</div><div id="downloadsContent" class="empty-state">等待结果文件。</div></section>
+    </main>
+  </div>
+
+  <dialog id="helpDialog" class="help-dialog"><div class="dialog-header"><div><p class="step">GUIDE</p><h2 id="helpTitle">系统说明</h2></div><button id="closeHelp" class="dialog-close" aria-label="关闭">×</button></div><div id="helpBody" class="help-body"></div></dialog>
+  <script src="/app.js"></script>
+</body>
+</html>
